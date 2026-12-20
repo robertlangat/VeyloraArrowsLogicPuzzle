@@ -156,9 +156,9 @@ class GameViewModel @Inject constructor(
         GameMode.ENDLESS -> {
             val stats = repo.modeStats(GameMode.ENDLESS)
             val saved = repo.savedGame(GameMode.ENDLESS)
-            if (requestedArg == CONTINUE_RUN && stats.runSeed != 0L && saved != null) {
+            if (requestedArg == CONTINUE_RUN && stats.runSeed != 0L && (saved != null || stats.currentRun > 0)) {
                 runSeed = stats.runSeed
-                saved.arg
+                saved?.arg ?: stats.nextIndex.toLong()
             } else if (requestedArg >= 0 && stats.runSeed != 0L) {
                 runSeed = stats.runSeed
                 requestedArg
@@ -303,6 +303,8 @@ class GameViewModel @Inject constructor(
             repo.incrementCounter(Counters.UNDOS_USED)
             audio.play(Sfx.SELECT)
             _events.tryEmit(BoardEvent.Restored(id))
+            // a restored arrow may sit in front of the hinted one, so the hint no longer applies
+            _state.update { it.copy(hintArrow = null) }
             publish()
             persist()
         }

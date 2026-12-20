@@ -22,7 +22,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -135,6 +135,11 @@ fun BoardView(
         return Offset(p.x.coerceIn(-maxX, maxX), p.y.coerceIn(-maxY, maxY))
     }
 
+    // Static geometry is built once per puzzle and canvas size, never per frame.
+    val geometry = remember(puzzle.key, canvasSize, palette.effect) {
+        if (canvasSize == IntSize.Zero) null else buildGeometry(puzzle, Size(canvasSize.width.toFloat(), canvasSize.height.toFloat()), palette.effect)
+    }
+
     Box(
         modifier
             .fillMaxSize()
@@ -172,28 +177,16 @@ fun BoardView(
                     },
                 )
             }
-            .drawWithCache {
-                val l = layoutFor(puzzle, size)
+            .drawBehind {
+                val g = geometry ?: return@drawBehind
+                val l = g.layout
                 val cell = l.cell
                 val stroke = cell * 0.2f
-                val staticPaths = puzzle.arrows.map { buildArrowPath(it.cells.map { c -> centerOf(c, l) }, it.direction, cell) }
-                val dots = ArrayList<Offset>()
-                val maskTiles = Path()
-                for (i in 0 until puzzle.board.cellCount) {
-                    val c = puzzle.board.cellAt(i)
-                    if (!puzzle.board.isPlayable(c)) continue
-                    dots += centerOf(c, l)
-                    if (puzzle.board.hasMask) {
-                        val tl = Offset(l.origin.x + c.x * cell + cell * 0.06f, l.origin.y + c.y * cell + cell * 0.06f)
-                        maskTiles.addRoundRect(
-                            androidx.compose.ui.geometry.RoundRect(
-                                tl.x, tl.y, tl.x + cell * 0.88f, tl.y + cell * 0.88f, CornerRadius(cell * 0.22f),
-                            ),
-                        )
-                    }
-                }
-                val stars = if (palette.effect == BoardEffect.STARS) starField(size, puzzle.key.hashCode()) else emptyList()
-                onDrawBehind {
+                val staticPaths = g.staticPaths
+                val dots = g.dots
+                val maskTiles = g.maskTiles
+                val stars = g.stars
+                run {
                     val hintGlow = if (hintArrow != null) glowState.value else 0f
                     val entrance = animator.entrance.value
                     if (stars.isNotEmpty()) {
@@ -256,6 +249,35 @@ fun BoardView(
                 }
             },
     )
+}
+
+private class Geometry(
+    val layout: Layout,
+    val staticPaths: List<ArrowPaths>,
+    val dots: List<Offset>,
+    val maskTiles: Path,
+    val stars: List<Pair<Offset, Float>>,
+)
+
+private fun buildGeometry(puzzle: Puzzle, size: Size, effect: BoardEffect): Geometry {
+    val l = layoutFor(puzzle, size)
+    val cell = l.cell
+    val staticPaths = puzzle.arrows.map { buildArrowPath(it.cells.map { c -> centerOf(c, l) }, it.direction, cell) }
+    val dots = ArrayList<Offset>()
+    val maskTiles = Path()
+    for (i in 0 until puzzle.board.cellCount) {
+        val c = puzzle.board.cellAt(i)
+        if (!puzzle.board.isPlayable(c)) continue
+        dots += centerOf(c, l)
+        if (puzzle.board.hasMask) {
+            val tl = Offset(l.origin.x + c.x * cell + cell * 0.06f, l.origin.y + c.y * cell + cell * 0.06f)
+            maskTiles.addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(tl.x, tl.y, tl.x + cell * 0.88f, tl.y + cell * 0.88f, CornerRadius(cell * 0.22f)),
+            )
+        }
+    }
+    val stars = if (effect == BoardEffect.STARS) starField(size, puzzle.key.hashCode()) else emptyList()
+    return Geometry(l, staticPaths, dots, maskTiles, stars)
 }
 
 private val NoGlow: State<Float> = mutableFloatStateOf(0f)

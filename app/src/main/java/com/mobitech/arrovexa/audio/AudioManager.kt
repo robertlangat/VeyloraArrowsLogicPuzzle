@@ -52,7 +52,8 @@ class AudioManager @Inject constructor(@ApplicationContext private val context: 
 
     var soundEnabled = true
     var vibrationEnabled = true
-    var musicEnabled = true
+    /** Off until the saved settings are applied, so music never plays against the player's choice. */
+    var musicEnabled = false
         set(value) {
             field = value
             refreshMusic()

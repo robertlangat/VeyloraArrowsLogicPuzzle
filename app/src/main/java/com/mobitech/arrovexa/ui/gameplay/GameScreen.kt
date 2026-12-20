@@ -119,6 +119,10 @@ fun GameScreen(
             }
         }
     }
+    // The board animates in whenever a new puzzle is shown (independent of event timing).
+    LaunchedEffect(state.puzzle?.key) {
+        if (state.puzzle != null) animator.reset(reducedMotion)
+    }
     LaunchedEffect(state.messageRes) {
         if (state.messageRes != null) {
             delay(2200)
@@ -245,12 +249,7 @@ fun GameScreen(
                     enabled = state.canUndo,
                 )
                 ToolButton(label = stringResource(R.string.restart), vector = Icons.Filled.Refresh, onClick = vm::onRestart)
-                ToolButton(
-                    label = stringResource(R.string.zoom_reset),
-                    icon = R.drawable.ic_zoom_reset,
-                    onClick = { scope.launch { viewport.reset() } },
-                    enabled = viewport.zoom > 1.01f,
-                )
+                ZoomResetButton(viewport) { scope.launch { viewport.reset() } }
             }
         }
 
@@ -336,3 +335,14 @@ fun GameScreen(
 }
 
 private fun boardText(dark: Boolean) = if (dark) Color(0xFFF2F4F7) else Color(0xFF212529)
+
+/** Reads the zoom level in its own scope so pinch gestures don't recompose the whole screen. */
+@Composable
+private fun ZoomResetButton(viewport: BoardViewport, onClick: () -> Unit) {
+    ToolButton(
+        label = stringResource(R.string.zoom_reset),
+        icon = R.drawable.ic_zoom_reset,
+        onClick = onClick,
+        enabled = viewport.zoom > 1.01f,
+    )
+}

@@ -56,7 +56,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val loaded by remember { prefs.settings.map { it to true } }.collectAsState(initial = Settings() to false)
             val (settings, settingsLoaded) = loaded
-            LaunchedEffect(settings.sound, settings.music, settings.vibration) {
+            LaunchedEffect(settingsLoaded, settings.sound, settings.music, settings.vibration) {
+                if (!settingsLoaded) return@LaunchedEffect
                 audio.soundEnabled = settings.sound
                 audio.vibrationEnabled = settings.vibration
                 audio.musicEnabled = settings.music
