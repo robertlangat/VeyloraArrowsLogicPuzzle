@@ -89,7 +89,14 @@ class AudioManager @Inject constructor(@ApplicationContext private val context: 
             Haptic.HEAVY -> 60L to 255
             Haptic.SUCCESS -> 40L to 120
         }
-        runCatching { v.vibrate(VibrationEffect.createOneShot(ms, amp)) }
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                v.vibrate(VibrationEffect.createOneShot(ms, amp))
+            } else {
+                @Suppress("DEPRECATION")
+                v.vibrate(ms)
+            }
+        }
     }
 
     fun setTrack(track: MusicTrack) {
