@@ -48,9 +48,10 @@ Welcome to Arrovexa! 1,000+ solver-verified arrow puzzles, five game modes, dail
 |---|---|
 | App icon 512×512 | `branding/play_store_icon_512.png` |
 | Feature graphic 1024×500 | `branding/feature_graphic_1024x500.png` |
-| Phone screenshots (min. 2, 16:9 or 9:16, 320–3840 px) | Capture from a device or emulator — see RELEASE_GUIDE.md |
+| Phone screenshots (1080×1920, 9:16) | `branding/screenshots/store_01…08_*.png` — captured from the running app on an API 34 emulator by CI, then framed with captions |
 
-Suggested screenshot set: home screen, an early level, a silhouette board, daily calendar, themes, level-complete screen.
+The home screenshot is cropped so the (test) banner ad is not shown. Re-capture after visual changes (TESTING.md).
+Tablet screenshots are not produced yet; capture them from a 10" emulator if you want a tablet listing.
 
 ## Content rating (IARC questionnaire)
 No violence, no user-generated content, no communication between users, no gambling (no real-money items;

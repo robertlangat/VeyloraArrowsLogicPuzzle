@@ -39,11 +39,10 @@ Check: first launch → consent (in EEA) → tutorial → play levels 1–3 → 
 resumes) → complete a level (coins) → daily challenge → themes → settings → language switch.
 
 ## 6. Screenshots
-Use a phone emulator (e.g. Pixel 8, 1080×2400) and a 10-inch tablet emulator:
-```bash
-adb exec-out screencap -p > screenshot_home.png
-```
-Recommended scenes are listed in PLAY_STORE_LISTING.md.
+Phone screenshots are already in `branding/screenshots/`. To refresh them, run the
+*Instrumented tests and screenshots* workflow, fetch the `store-screenshots` branch and run
+`python3 tools/branding/make_store_screenshots.py <captures_dir>`. For tablets, capture manually with
+`adb exec-out screencap -p > shot.png` on a 10" emulator.
 
 ## 7. Play Console
 1. Create the app (name, default language, game, free).

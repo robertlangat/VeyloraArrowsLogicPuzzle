@@ -71,6 +71,10 @@ See [SETUP.md](SETUP.md), [TESTING.md](TESTING.md), [ADMOB_SETUP.md](ADMOB_SETUP
 
 Continuous integration (`.github/workflows/android.yml`) runs the engine tests, app unit tests, lint,
 `assembleDebug` and `bundleRelease` on every push and uploads the APK, AAB and reports as artifacts.
+A second workflow (`instrumented.yml`) runs the instrumented tests on an API 34 emulator and captures store
+screenshots. Current results are in [TESTING.md](TESTING.md).
+
+![Store screenshots](branding/screenshots/store_03_expert_after_tap.png)
 
 ## Licences
 
