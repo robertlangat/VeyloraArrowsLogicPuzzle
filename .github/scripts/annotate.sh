@@ -29,4 +29,30 @@ for i in ET.parse(sys.argv[1]).iter('issue'):
         print(f"::error title=lint {i.get('id')}::{where} {i.get('message')}"[:400])
 PY
 done
+# ---- notices: what actually ran ----
+python3 - <<'PY'
+import glob, os, xml.etree.ElementTree as ET
+for mod in ("engine", "app"):
+    files = glob.glob(f"{mod}/build/test-results/**/*.xml", recursive=True)
+    if not files:
+        print(f"::notice title=tests {mod}::no test result files")
+        continue
+    t = f = e = s = 0
+    classes = []
+    for x in files:
+        r = ET.parse(x).getroot()
+        t += int(r.get("tests", 0)); f += int(r.get("failures", 0)); e += int(r.get("errors", 0)); s += int(r.get("skipped", 0))
+        classes.append(f"{r.get('name','').split('.')[-1]}={r.get('tests')}")
+    print(f"::notice title=tests {mod}::tests={t} failures={f} errors={e} skipped={s} :: " + ", ".join(sorted(classes))[:600])
+for pattern in ("app/build/outputs/apk/debug/*.apk", "app/build/outputs/bundle/release/*.aab"):
+    for p in glob.glob(pattern):
+        print(f"::notice title=output::{p} {os.path.getsize(p)/1048576:.2f} MB")
+lint = "app/build/reports/lint-results-debug.xml"
+if os.path.exists(lint):
+    sev = {}
+    for i in ET.parse(lint).iter("issue"):
+        sev[i.get("severity")] = sev.get(i.get("severity"), 0) + 1
+    print(f"::notice title=lint::{sev}")
+PY
+echo "::notice title=steps::engine=$ENGINE assemble=$ASSEMBLE unit=$UNIT lint=$LINT bundle=$BUNDLE"
 exit 0

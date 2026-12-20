@@ -54,8 +54,14 @@ jobs:
         continue-on-error: true
         run: ./gradlew --no-daemon bundleRelease 2>&1 | tee logs/bundle.log; exit ${PIPESTATUS[0]}
 
-      - name: Report failures as annotations
+      - name: Report results as annotations
         if: always()
+        env:
+          ENGINE: ${{ steps.engine.outcome }}
+          ASSEMBLE: ${{ steps.assemble.outcome }}
+          UNIT: ${{ steps.unit.outcome }}
+          LINT: ${{ steps.lint.outcome }}
+          BUNDLE: ${{ steps.bundle.outcome }}
         run: .github/scripts/annotate.sh
 
       - name: Upload build outputs
