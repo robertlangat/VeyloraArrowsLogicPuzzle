@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary_blue">#FF4263EB</color>
+    <color name="secondary_purple">#FF7950F2</color>
+    <color name="background">#FFF8F9FC</color>
+    <color name="arrow_ink">#FF182230</color>
+    <color name="success_green">#FF20C997</color>
+    <color name="error_red">#FFFF5252</color>
+    <color name="hint_gold">#FFFFB800</color>
+    <color name="dark_background">#FF101828</color>
+    <color name="text">#FF212529</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
