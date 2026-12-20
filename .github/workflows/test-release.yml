@@ -1,9 +1,11 @@
 name: Test APK release
 
-# Push a tag like `test-1.0.0-1` to publish a downloadable debug APK (Google test ads) as a pre-release.
+# Push to the `release/test-apk` branch (or run manually) to publish a downloadable debug APK
+# (Google test ads) as a GitHub pre-release named test-1.0.0-<run number>.
 on:
+  workflow_dispatch:
   push:
-    tags: [ "test-*" ]
+    branches: [ "release/test-apk" ]
 
 permissions:
   contents: write
@@ -24,10 +26,10 @@ jobs:
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: test-1.0.0-${{ github.run_number }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk Arrovexa-test.apk
-          gh release create "$TAG" Arrovexa-test.apk --prerelease \
+          gh release create "$TAG" Arrovexa-test.apk --prerelease --target "$GITHUB_SHA" \
             --title "Arrovexa test build ($TAG)" \
             --notes "Debug build for testing on a phone. Uses Google test ads. Install: open the APK on Android 7.0+ and allow installs from this source. Uninstall any earlier test build first if Android reports a signature conflict."
           echo "::notice title=apk url::https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Arrovexa-test.apk"
