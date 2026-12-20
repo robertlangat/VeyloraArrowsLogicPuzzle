@@ -50,6 +50,14 @@ class ThemesAndLoginTest {
     }
 
     @Test
+    fun freshLookNeedsABoughtTheme() = runBlocking {
+        assertTrue(env.achievements.check().none { it.id == "first_theme" })
+        env.repo.grant(Reward("gift", "test", coins = 300))
+        env.repo.unlockTheme("forest", Economy.PRICE_THEME_BASIC)
+        assertTrue(env.achievements.check().any { it.id == "first_theme" })
+    }
+
+    @Test
     fun settingsPersist() = runBlocking {
         env.prefs.setSound(false)
         env.prefs.setReducedMotion(true)

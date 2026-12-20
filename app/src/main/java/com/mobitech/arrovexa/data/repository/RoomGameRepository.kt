@@ -129,6 +129,7 @@ class RoomGameRepository @Inject constructor(
             relaxCompleted = modes.get(GameMode.RELAX.name)?.completed ?: 0,
             endlessBest = modes.get(GameMode.ENDLESS.name)?.best ?: 0,
             themesUnlocked = (db.themeDao().count() + FREE_THEMES.size).coerceAtMost(ThemeCatalog.all.size),
+            themesPurchased = db.themeDao().count(),
             totalThemes = ThemeCatalog.all.size,
             coins = w?.coins ?: 0,
             lifetimeCoins = w?.lifetimeCoins ?: 0,

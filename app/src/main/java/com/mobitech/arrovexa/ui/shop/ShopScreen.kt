@@ -141,7 +141,12 @@ fun ShopScreen(onBack: () -> Unit, onThemes: () -> Unit, vm: ShopViewModel = hil
                 ShopItem.entries.forEach { item ->
                     MenuCard(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(item.icon), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                            val tint = when (item) {
+                                ShopItem.EXTRA_LIFE -> Brand.ErrorRed
+                                ShopItem.UNDO -> MaterialTheme.colorScheme.primary
+                                else -> Brand.HintGold
+                            }
+                            Icon(painterResource(item.icon), null, tint = tint, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.width(14.dp))
                             Text(stringResource(item.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                             Button(onClick = { vm.buy(item) }, enabled = wallet.coins >= item.price) {
@@ -175,7 +180,12 @@ fun ShopScreen(onBack: () -> Unit, onThemes: () -> Unit, vm: ShopViewModel = hil
                 ).forEach { (offer, label, icon) ->
                     MenuCard(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(icon), null, tint = Brand.HintGold, modifier = Modifier.size(30.dp))
+                            Icon(
+                                painterResource(icon),
+                                null,
+                                tint = if (icon == R.drawable.ic_coin) Color.Unspecified else Brand.HintGold,
+                                modifier = Modifier.size(30.dp),
+                            )
                             Spacer(Modifier.width(14.dp))
                             Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                             OutlinedButton(

@@ -15,7 +15,10 @@ data class PlayerStats(
     val expertCompleted: Int = 0,
     val relaxCompleted: Int = 0,
     val endlessBest: Int = 0,
-    val themesUnlocked: Int = 1,
+    /** All owned themes, including the free ones. */
+    val themesUnlocked: Int = 2,
+    /** Themes bought with coins (excludes free themes). */
+    val themesPurchased: Int = 0,
     val totalThemes: Int = 10,
     val coins: Int = 0,
     val lifetimeCoins: Int = 0,
@@ -75,7 +78,7 @@ object Achievements {
         a("zen_mind", "Zen Mind", "Complete 10 Relax Mode puzzles.", AchievementCategory.MODES, 10) { it.relaxCompleted },
         a("endless_runner", "Endless Runner", "Clear 10 puzzles in one Endless run.", AchievementCategory.MODES, 10) { it.endlessBest },
         a("endless_legend", "Endless Legend", "Clear 30 puzzles in one Endless run.", AchievementCategory.MODES, 30) { it.endlessBest },
-        a("first_theme", "Fresh Look", "Unlock a new theme.", AchievementCategory.COLLECTION, 2) { it.themesUnlocked },
+        a("first_theme", "Fresh Look", "Unlock a new theme.", AchievementCategory.COLLECTION, 1) { it.themesPurchased },
         a("collector", "Collector", "Unlock all themes.", AchievementCategory.COLLECTION, 10) { it.themesUnlocked },
         a("coin_saver", "Coin Saver", "Hold 1,000 coins.", AchievementCategory.COLLECTION, 1000) { it.coins },
         a("coin_master", "Coin Master", "Accumulate 10,000 coins.", AchievementCategory.COLLECTION, 10000) { it.lifetimeCoins },

@@ -113,6 +113,8 @@ fun AchievementsScreen(onBack: () -> Unit, vm: AchievementsViewModel = hiltViewM
                                     LinearProgressIndicator(
                                         progress = { a.progressFraction(stats) },
                                         modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+                                        gapSize = 0.dp,
+                                        drawStopIndicator = {},
                                     )
                                     Text(
                                         "${a.progress(stats).coerceAtMost(a.target)} / ${a.target}",

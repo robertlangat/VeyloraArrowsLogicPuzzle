@@ -78,7 +78,7 @@ private data class Layout(val cell: Float, val origin: Offset, val size: Size)
 
 private fun layoutFor(puzzle: Puzzle, canvas: Size, maxCell: Float = Float.MAX_VALUE): Layout {
     val b = puzzle.board
-    val cell = min(min(canvas.width / (b.width + 0.8f), canvas.height / (b.height + 0.8f)), maxCell)
+    val cell = min(min(canvas.width / (b.width + 1.4f), canvas.height / (b.height + 1.4f)), maxCell)
     val w = cell * b.width
     val h = cell * b.height
     return Layout(cell, Offset((canvas.width - w) / 2f, (canvas.height - h) / 2f), canvas)
@@ -108,7 +108,7 @@ fun BoardView(
     val density = LocalDensity.current
     val minTouchPx = with(density) { 44.dp.toPx() }
     // Small early boards would otherwise blow arrows up to giant sizes.
-    val maxCellPx = with(density) { 76.dp.toPx() }
+    val maxCellPx = with(density) { 64.dp.toPx() }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     val currentOnTap by rememberUpdatedState(onTap)
     // The pulse only runs while a hint is shown, so an idle board requests no frames.
@@ -183,7 +183,7 @@ fun BoardView(
                 val g = geometry ?: return@drawBehind
                 val l = g.layout
                 val cell = l.cell
-                val stroke = cell * 0.2f
+                val stroke = cell * 0.18f
                 val staticPaths = g.staticPaths
                 val dots = g.dots
                 val maskTiles = g.maskTiles

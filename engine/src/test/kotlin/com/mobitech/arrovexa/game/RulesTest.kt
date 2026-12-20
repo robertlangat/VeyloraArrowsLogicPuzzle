@@ -80,6 +80,9 @@ class RulesTest {
         assertEquals(listOf("first_escape"), first)
         val ten = Achievements.newlyUnlocked(PlayerStats(levelsCompleted = 10), setOf("first_escape")).map { it.id }
         assertEquals(listOf("getting_started"), ten)
+        // the two free themes never count as unlocking a new one
+        assertFalse(Achievements.byId("first_theme")!!.isUnlocked(PlayerStats(themesUnlocked = 2, themesPurchased = 0)))
+        assertTrue(Achievements.byId("first_theme")!!.isUnlocked(PlayerStats(themesUnlocked = 3, themesPurchased = 1)))
         val collector = Achievements.byId("collector")!!
         assertFalse(collector.isUnlocked(PlayerStats(themesUnlocked = 9)))
         assertTrue(collector.isUnlocked(PlayerStats(themesUnlocked = 10)))
