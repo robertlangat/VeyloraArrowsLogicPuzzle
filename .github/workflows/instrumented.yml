@@ -64,6 +64,13 @@ jobs:
           print(f"::notice title=screenshots::{len(shots)} captured: {', '.join(p.split('/')[-1] for p in shots)}")
           PY
           grep -E "FAILURES|OK \(|Error|INSTRUMENTATION_" logs/screenshots.log | head -20 | while read -r l; do echo "::notice title=am instrument::$l"; done
+          if [ -s logs/crash.log ]; then
+            python3 - <<'PY'
+          lines = open("logs/crash.log", errors="replace").read().splitlines()
+          body = " || ".join(l.split(": ", 1)[-1].strip() for l in lines if l.strip())[:3800]
+          print(f"::error title=crash buffer::{body}")
+          PY
+          fi
 
       - name: Publish screenshots to the store-screenshots branch
         if: always()

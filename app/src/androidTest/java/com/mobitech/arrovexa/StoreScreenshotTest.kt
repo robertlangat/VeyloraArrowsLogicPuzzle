@@ -87,7 +87,7 @@ class StoreScreenshotTest {
             backTo("Themes")
 
             clickText("Themes")
-            waitText("Galaxy")
+            waitText("Midnight")
             shot("09_themes")
             backTo("Achievements")
 
