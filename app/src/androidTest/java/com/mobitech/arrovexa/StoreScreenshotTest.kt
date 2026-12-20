@@ -1,0 +1,101 @@
+package com.mobitech.arrovexa
+
+import android.graphics.Point
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Walks through the real app on a device and captures store screenshots into
+ * Android/data/<package>/files/screenshots. Also acts as a navigation smoke test.
+ */
+@RunWith(AndroidJUnit4::class)
+class StoreScreenshotTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+    private val dir = File(instrumentation.targetContext.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
+
+    private fun shot(name: String, settle: Long = 1200) {
+        Thread.sleep(settle)
+        device.takeScreenshot(File(dir, "$name.png"))
+    }
+
+    private fun waitText(text: String, timeout: Long = 15_000) =
+        device.wait(Until.findObject(By.text(text)), timeout).also { assertNotNull("'$text' not found", it) }!!
+
+    private fun clickText(text: String) = waitText(text).click()
+
+    @Test
+    fun captureStoreScreens() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            // splash
+            shot("00_splash", 700)
+            val skip = device.wait(Until.findObject(By.text("Skip")), 15_000)
+            if (skip != null) {
+                shot("01_tutorial", 300)
+                skip.click()
+            }
+            waitText("Play")
+            shot("02_home")
+
+            clickText("Play")
+            waitText("Hint")
+            shot("03_level_1", 1500)
+            device.pressBack()
+
+            clickText("Game modes")
+            waitText("Endless")
+            shot("04_game_modes")
+            clickText("Expert")
+            waitText("Hint", 30_000)
+            shot("05_expert_board", 2000)
+            // pinch-free zoom check: double check the board is interactive by tapping its centre
+            val size = Point(device.displayWidth, device.displayHeight)
+            device.click(size.x / 2, size.y / 2)
+            shot("06_expert_after_tap", 1200)
+            device.pressBack()
+
+            clickText("Relax")
+            waitText("Hint", 30_000)
+            shot("07_relax_board", 2000)
+            device.pressBack()
+            device.pressBack()
+
+            clickText("Daily Challenge")
+            waitText("Today's challenge")
+            shot("08_daily_calendar")
+            device.pressBack()
+
+            clickText("Themes")
+            waitText("Galaxy")
+            shot("09_themes")
+            device.pressBack()
+
+            clickText("Achievements")
+            waitText("First Escape")
+            shot("10_achievements")
+            device.pressBack()
+
+            clickText("Levels")
+            waitText("Chapter 1")
+            shot("11_levels")
+            device.pressBack()
+
+            clickText("Shop")
+            waitText("Power-ups")
+            shot("12_shop")
+            device.pressBack()
+
+            clickText("Settings")
+            waitText("Sound effects")
+            shot("13_settings")
+        }
+    }
+}
