@@ -4,6 +4,7 @@ import android.graphics.Point
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -33,14 +34,12 @@ class StoreScreenshotTest {
         waitText(text).click()
     }
 
-    /** Presses back until [expected] is on screen, dismissing any system dialog first. */
+    /** Goes back one screen (in-app back arrow when present) and waits for [expected]. */
     private fun backTo(expected: String) {
-        repeat(3) {
-            SystemDialogs.dismiss(device)
-            device.pressBack()
-            if (SystemDialogs.waitFor(device, expected, 4_000) != null) return
-        }
-        waitText(expected)
+        SystemDialogs.dismiss(device)
+        val arrow = device.findObject(By.desc("Back"))
+        if (arrow != null) arrow.click() else device.pressBack()
+        waitText(expected, 30_000)
     }
 
     @Test
