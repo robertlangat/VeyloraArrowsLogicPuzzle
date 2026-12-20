@@ -7,6 +7,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -264,7 +266,12 @@ private fun HomeTile(t: Tile, modifier: Modifier, onClick: () -> Unit) {
             if (t.icon != null) Icon(painterResource(t.icon), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
             if (t.vector != null) Icon(t.vector, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(t.label), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
+            BasicText(
+                stringResource(t.label),
+                style = MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 14.sp),
+            )
         }
     }
 }

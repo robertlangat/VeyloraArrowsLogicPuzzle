@@ -76,9 +76,9 @@ class BoardViewport {
 /** Geometry of the board inside the canvas at zoom 1. */
 private data class Layout(val cell: Float, val origin: Offset, val size: Size)
 
-private fun layoutFor(puzzle: Puzzle, canvas: Size): Layout {
+private fun layoutFor(puzzle: Puzzle, canvas: Size, maxCell: Float = Float.MAX_VALUE): Layout {
     val b = puzzle.board
-    val cell = min(canvas.width / (b.width + 0.8f), canvas.height / (b.height + 0.8f))
+    val cell = min(min(canvas.width / (b.width + 0.8f), canvas.height / (b.height + 0.8f)), maxCell)
     val w = cell * b.width
     val h = cell * b.height
     return Layout(cell, Offset((canvas.width - w) / 2f, (canvas.height - h) / 2f), canvas)
@@ -107,6 +107,8 @@ fun BoardView(
 ) {
     val density = LocalDensity.current
     val minTouchPx = with(density) { 44.dp.toPx() }
+    // Small early boards would otherwise blow arrows up to giant sizes.
+    val maxCellPx = with(density) { 76.dp.toPx() }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     val currentOnTap by rememberUpdatedState(onTap)
     // The pulse only runs while a hint is shown, so an idle board requests no frames.
@@ -125,7 +127,7 @@ fun BoardView(
 
     fun maxZoom(): Float {
         if (canvasSize == IntSize.Zero) return 3f
-        val l = layoutFor(puzzle, Size(canvasSize.width.toFloat(), canvasSize.height.toFloat()))
+        val l = layoutFor(puzzle, Size(canvasSize.width.toFloat(), canvasSize.height.toFloat()), maxCellPx)
         return max(2.5f, minTouchPx * 1.25f / l.cell).coerceAtMost(8f)
     }
 
@@ -136,8 +138,8 @@ fun BoardView(
     }
 
     // Static geometry is built once per puzzle and canvas size, never per frame.
-    val geometry = remember(puzzle.key, canvasSize, palette.effect) {
-        if (canvasSize == IntSize.Zero) null else buildGeometry(puzzle, Size(canvasSize.width.toFloat(), canvasSize.height.toFloat()), palette.effect)
+    val geometry = remember(puzzle.key, canvasSize, palette.effect, maxCellPx) {
+        if (canvasSize == IntSize.Zero) null else buildGeometry(puzzle, Size(canvasSize.width.toFloat(), canvasSize.height.toFloat()), palette.effect, maxCellPx)
     }
 
     Box(
@@ -168,7 +170,7 @@ fun BoardView(
                     onTap = { p ->
                         if (System.currentTimeMillis() - viewport.lastGestureAt < 220) return@detectTapGestures
                         val canvas = Size(size.width.toFloat(), size.height.toFloat())
-                        val l = layoutFor(puzzle, canvas)
+                        val l = layoutFor(puzzle, canvas, maxCellPx)
                         val center = Offset(canvas.width / 2f, canvas.height / 2f)
                         val q = (p - center - viewport.pan) / viewport.zoom + center
                         val bx = (q.x - l.origin.x) / l.cell
@@ -259,8 +261,8 @@ private class Geometry(
     val stars: List<Pair<Offset, Float>>,
 )
 
-private fun buildGeometry(puzzle: Puzzle, size: Size, effect: BoardEffect): Geometry {
-    val l = layoutFor(puzzle, size)
+private fun buildGeometry(puzzle: Puzzle, size: Size, effect: BoardEffect, maxCell: Float): Geometry {
+    val l = layoutFor(puzzle, size, maxCell)
     val cell = l.cell
     val staticPaths = puzzle.arrows.map { buildArrowPath(it.cells.map { c -> centerOf(c, l) }, it.direction, cell) }
     val dots = ArrayList<Offset>()

@@ -28,7 +28,20 @@ class StoreScreenshotTest {
     private fun waitText(text: String, timeout: Long = 20_000) =
         SystemDialogs.waitFor(device, text, timeout).also { assertNotNull("'$text' not found", it) }!!
 
-    private fun clickText(text: String) = waitText(text).click()
+    private fun clickText(text: String) {
+        SystemDialogs.dismiss(device)
+        waitText(text).click()
+    }
+
+    /** Presses back until [expected] is on screen, dismissing any system dialog first. */
+    private fun backTo(expected: String) {
+        repeat(3) {
+            SystemDialogs.dismiss(device)
+            device.pressBack()
+            if (SystemDialogs.waitFor(device, expected, 4_000) != null) return
+        }
+        waitText(expected)
+    }
 
     @Test
     fun captureStoreScreens() {
@@ -47,7 +60,7 @@ class StoreScreenshotTest {
             clickText("Play")
             waitText("Hint")
             shot("03_level_1", 1500)
-            device.pressBack()
+            backTo("Game modes")
 
             clickText("Game modes")
             waitText("Endless")
@@ -57,40 +70,41 @@ class StoreScreenshotTest {
             shot("05_expert_board", 2000)
             // pinch-free zoom check: double check the board is interactive by tapping its centre
             val size = Point(device.displayWidth, device.displayHeight)
+            SystemDialogs.dismiss(device)
             device.click(size.x / 2, size.y / 2)
             shot("06_expert_after_tap", 1200)
-            device.pressBack()
+            backTo("Relax")
 
             clickText("Relax")
             waitText("Hint", 30_000)
             shot("07_relax_board", 2000)
-            device.pressBack()
-            device.pressBack()
+            backTo("Endless")
+            backTo("Game modes")
 
             clickText("Daily Challenge")
             waitText("Today's challenge")
             shot("08_daily_calendar")
-            device.pressBack()
+            backTo("Themes")
 
             clickText("Themes")
             waitText("Galaxy")
             shot("09_themes")
-            device.pressBack()
+            backTo("Achievements")
 
             clickText("Achievements")
             waitText("First Escape")
             shot("10_achievements")
-            device.pressBack()
+            backTo("Levels")
 
             clickText("Levels")
             waitText("Chapter 1")
             shot("11_levels")
-            device.pressBack()
+            backTo("Shop")
 
             clickText("Shop")
             waitText("Power-ups")
             shot("12_shop")
-            device.pressBack()
+            backTo("Settings")
 
             clickText("Settings")
             waitText("Sound effects")
