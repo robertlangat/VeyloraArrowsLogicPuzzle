@@ -4,9 +4,7 @@ import android.graphics.Point
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.Until
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,8 +25,8 @@ class StoreScreenshotTest {
         device.takeScreenshot(File(dir, "$name.png"))
     }
 
-    private fun waitText(text: String, timeout: Long = 15_000) =
-        device.wait(Until.findObject(By.text(text)), timeout).also { assertNotNull("'$text' not found", it) }!!
+    private fun waitText(text: String, timeout: Long = 20_000) =
+        SystemDialogs.waitFor(device, text, timeout).also { assertNotNull("'$text' not found", it) }!!
 
     private fun clickText(text: String) = waitText(text).click()
 
@@ -36,8 +34,9 @@ class StoreScreenshotTest {
     fun captureStoreScreens() {
         ActivityScenario.launch(MainActivity::class.java).use {
             // splash
+            SystemDialogs.dismiss(device)
             shot("00_splash", 700)
-            val skip = device.wait(Until.findObject(By.text("Skip")), 15_000)
+            val skip = SystemDialogs.waitFor(device, "Skip", 20_000)
             if (skip != null) {
                 shot("01_tutorial", 300)
                 skip.click()

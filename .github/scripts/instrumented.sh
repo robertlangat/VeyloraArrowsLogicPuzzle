@@ -2,6 +2,9 @@
 # Runs inside the emulator: installs the app, captures screenshots, then runs all instrumentation tests.
 set -x
 mkdir -p logs screenshots
+adb shell input keyevent 82
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+sleep 20
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 1
